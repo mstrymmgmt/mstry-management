@@ -65,7 +65,13 @@ export default function FinalLayout({ children }: { children: ReactNode }) {
             <nav aria-label="Footer navigation">{footerLinks.map(({ href, label }) => (
               <a key={href} href={href}>{label}<ArrowRight size={14} aria-hidden="true" /></a>
             ))}</nav>
-            <div><p className={institutional.kicker}>Enquiries</p><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></div>
+            <div>
+              <p className={institutional.kicker}>Enquiries</p><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+              <nav aria-label="Documentation">
+                <p className={institutional.kicker}>Documentation</p>
+                <a href={path("our-firm#engagement-documentation")}>Schedule of Fees<ArrowRight size={14} aria-hidden="true" /></a>
+              </nav>
+            </div>
           </div>
           <div className={institutional.footerNote}><span>MSTRY Management</span><span>International Management &amp; Advisory Firm</span></div>
         </div>

@@ -1,6 +1,7 @@
 import {
   ArchitecturalImage, EditorialHeading, EditorialProse, EditorialSection, EditorialSplit
 } from "@/components/institutional/editorial";
+import { Download } from "lucide-react";
 import { processSteps, siteConfig, sportsCapabilities } from "@/config/site";
 import { PageMasthead } from "@/institutional/masthead";
 import { narratives, operationalMapping } from "@/institutional/practice-data";
@@ -10,6 +11,8 @@ import { Closing, Ledger, Narrative, TextLink, identity } from "@/institutional/
 import { becomeClient, path } from "@/institutional/routes";
 import { serviceScope } from "@/institutional/services";
 import styles from "@/institutional/final.module.css";
+
+const feeSchedule = "/documents/mstry-standard-schedule-of-fees-2027.pdf";
 
 export const resourceMeta = {
   "our-firm": { title: "Our Firm", description: "Independent international management and advisory, from the first decision through operational execution." },
@@ -54,6 +57,20 @@ export function Firm() {
             "Annual management mandates", "Project-based engagements", "Dedicated private office relationships",
             "Individually selected services", "Long-term corporate management arrangements", "Bespoke institutional mandates"
           ].map((item) => <li key={item}>{item}</li>)}</ul>
+        </EditorialProse>
+      </EditorialSplit>
+    </EditorialSection>
+    <EditorialSection id="engagement-documentation">
+      <EditorialSplit>
+        <EditorialHeading label="Engagement Documentation" title="Standard Schedule of Fees — 2027" />
+        <EditorialProse>
+          <p>Our standard schedule outlines minimum professional fees, management engagements, special mandates and supplementary charges. Individual engagements remain subject to scope, complexity and written agreement.</p>
+          <p>Effective <time dateTime="2027-01-01">1 January 2027</time>.</p>
+          <p>The schedule distinguishes ongoing management relationships from one-time professional assignments, special mandates and supplementary professional services. Publishing standard fees does not imply client acceptance or change how we consider applications.</p>
+          <div className={styles.actions}>
+            <TextLink href={feeSchedule}>View Schedule of Fees</TextLink>
+            <a className={styles.textLink} href={feeSchedule} download>Download PDF<Download size={15} aria-hidden="true" /></a>
+          </div>
         </EditorialProse>
       </EditorialSplit>
     </EditorialSection>
