@@ -1,0 +1,7 @@
+@media print {
+  body:has(#final-v7) { background: #fff; }
+  #final-v7 :is(.final-chrome, .insights-no-print) { display: none !important; }
+  #final-v7 *, #final-v7 *::before, #final-v7 *::after {
+    animation: none !important; color: #111 !important; background: transparent !important; box-shadow: none !important;
+  }
+}

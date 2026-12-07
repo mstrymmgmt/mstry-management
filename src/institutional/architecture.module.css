@@ -1,0 +1,128 @@
+.header { position: relative; z-index: 4; border-bottom: 1px solid var(--architectural); }
+.headerInner, .dropdownInner {
+  width: min(var(--measure), calc(100% - 2 * var(--edge)));
+  margin-inline: auto;
+}
+.headerInner { min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.header :is(.headerInner, .mobileHead) a[aria-label^="MSTRY"] span:first-child { font-size: 35px; }
+.content :global(#institutional-opening) h1 { margin-bottom: 20px; }
+.content :global(#institutional-opening) h1 + p { max-width: 43ch; font-size: 17px; font-weight: 480; line-height: 1.58; }
+.desktopNav, .secondaryNav, .dropdown { display: none; }
+.iconButton { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--architectural); }
+.iconButton:hover { background: var(--graphite); }
+.eyebrow { color: var(--accent); text-transform: uppercase; font-weight: 650; font-size: 12px; }
+.editorialLink, .indexLink { display: inline-flex; align-items: center; gap: 8px; }
+.editorialLink { min-height: 44px; text-decoration: underline; text-underline-offset: .22em; font-weight: 600; font-size: 14px; }
+.editorialLink svg, .indexLink svg, .consultation svg, .mobileConsultation svg { flex: none; }
+.indexLink { min-height: 44px; }
+.linkStack { display: grid; justify-items: start; }
+.panorama, .researchGrid, .resourceRows { margin-top: 32px; }
+.panorama figure > div { aspect-ratio: 2 / 1; }
+.researchGrid { display: grid; gap: 24px; }
+.researchGrid figure { margin-bottom: 18px; }
+.researchGrid article + article { margin-top: 14px; }
+.reviewReference { border-top: 1px solid var(--rule); padding-block: 26px; color: var(--quiet); }
+.reviewReference a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: .22em; color: var(--ink); }
+.resourceIntro { background: var(--charcoal); padding-block: 45px 60px; }
+.resourceIntro .eyebrow { margin-top: 22px; }
+.resourceIntro h1 { max-width: 20ch; font-size: var(--section-type); line-height: 1.12; margin-top: 10px; }
+.resourceDescription { color: var(--quiet); margin-top: 20px; max-width: 58ch; }
+.resourceRow { display: grid; gap: 10px; padding-block: 22px; border-top: 1px solid var(--rule); }
+.resourceRow h3 { font-size: var(--row-type); line-height: 1.15; }
+.resourceRow > p { color: var(--quiet); max-width: 55ch; }
+.resourceRow[id] { scroll-margin-top: 24px; }
+.crossLinks { list-style: none; padding: 0; }
+.crossLinks a { display: inline-flex; min-height: 44px; align-items: center; }
+
+.mobileDialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px var(--edge) 32px;
+  background: var(--obsidian);
+  color: var(--ivory);
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mobileHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.mobileNav { display: grid; border-top: 1px solid var(--architectural); }
+.mobileNav > details, .mobileNav > a { border-bottom: 1px solid var(--architectural); }
+.mobileNav summary, .mobileNav > a {
+  min-height: 52px;
+  padding-block: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 25px/1.2 var(--serif);
+}
+.mobileNav summary { list-style: none; cursor: pointer; }
+.mobileNav summary::-webkit-details-marker { display: none; }
+.mobileNav details[open] summary svg,
+.desktopNav button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.mobileNav .mobileConsultation { color: var(--champagne); font-size: 21px; }
+.groupLinks { list-style: none; margin: 0; padding: 0; }
+.groupLinks a {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 9px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.groupLinks small { color: var(--quiet); font-size: 13px; font-weight: 400; margin-top: 3px; }
+.mobileNav .groupLinks { margin: 0 0 12px 14px; padding-left: 12px; border-left: 1px solid var(--architectural); }
+.mobileDialog[open] { animation: arrive 280ms var(--ease) both; }
+
+@keyframes arrive {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(0); }
+}
+
+@media (min-width: 48rem) {
+  .content :global(#institutional-opening) h1 + p { font-size: 19px; }
+  .panorama figure > div { aspect-ratio: 3 / 1; }
+  .researchGrid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 44px; }
+  .resourceRow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; }
+}
+
+@media (min-width: 64rem) {
+  .headerInner { min-height: 76px; }
+  .headerInner > .iconButton { display: none; }
+  .desktopNav, .secondaryNav { display: flex; align-items: center; gap: 22px; }
+  .desktopNav button, .secondaryNav a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 14px; }
+  .desktopNav button[aria-expanded="true"] { color: var(--champagne); }
+  .secondaryNav .consultation { padding-inline: 11px; border: 1px solid var(--architectural); }
+  .dropdown:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 77px);
+    overflow-y: auto;
+    background: var(--limestone);
+    color: var(--obsidian);
+    border-block: 1px solid var(--limestone-rule);
+    --quiet: var(--limestone-ink);
+    --accent: var(--limestone-ink);
+  }
+  .dropdownInner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+    gap: 40px;
+    padding-block: 36px;
+    animation: arrive 240ms var(--ease) both;
+  }
+  .dropdownIntro { max-width: 33ch; color: var(--quiet); }
+  .dropdownTitle { font: 400 42px/1.1 var(--serif); margin: 8px 0 12px; color: var(--obsidian); }
+  .dropdown .groupLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .dropdown .groupLinks li { border-top: 1px solid var(--limestone-rule); }
+  .dropdown .groupLinks a { min-height: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdownInner, .mobileDialog[open] { animation: none; }
+}
