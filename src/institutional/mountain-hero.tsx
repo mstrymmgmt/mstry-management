@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlpineCameraPass } from "./alpine-camera-pass";
 import { divisionSlugs } from "./capabilities";
-import { CorporateCounter } from "./corporate-counter";
+import { CorporateCounter, InvestmentCounter } from "./corporate-counter";
 import { path } from "./routes";
 import { serviceScope } from "./services";
 import styles from "./mountain-hero.module.css";
@@ -60,6 +60,14 @@ export function MountainHero({ children }: { children: ReactNode }) {
     <AlpineCameraPass />
     <div className={styles.opening}>{children}</div>
     <div className={styles.foreground}>
+      <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading">
+        <div>
+          <h2 className={styles.label} id="mountain-asset-heading">Global Asset Footprint</h2>
+          <p>Assets Under Management</p>
+        </div>
+        <p className={styles.investmentAmount}><InvestmentCounter value={260} fractionDigits={0} /></p>
+        <p className={styles.investmentNote}>USD</p>
+      </aside>
       <GlobalAssetOverview />
     </div>
   </section>;
