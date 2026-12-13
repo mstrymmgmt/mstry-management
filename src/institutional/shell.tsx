@@ -66,7 +66,7 @@ export default function FinalLayout({ children }: { children: ReactNode }) {
               <FinalWordmark href={root} /><p>Independent. International. Private.</p>
               <nav className={institutional.footerGroup} aria-label="Engagement documentation">
                 <Link href={feesHtml}>Standard Schedule of Fees 2027<ArrowRight size={14} aria-hidden="true" /></Link>
-                <a href={path("become-a-client#intake-privacy")}>Application Information<ArrowRight size={14} aria-hidden="true" /></a>
+                <a href={path("become-a-client#intake-privacy")}>Application Privacy<ArrowRight size={14} aria-hidden="true" /></a>
               </nav>
             </div>
             <nav aria-label="Footer navigation">

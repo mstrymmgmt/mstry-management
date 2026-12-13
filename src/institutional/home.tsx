@@ -8,7 +8,6 @@ import { publicCatalogue } from "@/lib/insights/catalogue";
 import { divisionSlugs } from "@/institutional/capabilities";
 import { Closing, TextLink, identity } from "@/institutional/editorial";
 import { MountainHero } from "@/institutional/mountain-hero";
-import { CorporateStatistics } from "@/institutional/corporate-statistics";
 import { path } from "@/institutional/routes";
 import { serviceScope } from "@/institutional/services";
 import styles from "@/institutional/final.module.css";
@@ -24,6 +23,8 @@ const capabilitySummaries = [
 ];
 
 export default function FinalHome() {
+  const assetReview = process.env.NODE_ENV === "development" && !process.env.VERCEL &&
+    !process.env.VERCEL_ENV && process.env.MSTRY_HOMEPAGE_ASSET_REVIEW === "1";
   const lead = publicCatalogue()[0];
   const openingCopy = <>
     <p className={shared.kicker}>Independent. International. Private.</p>
@@ -35,7 +36,7 @@ export default function FinalHome() {
   </>;
 
   return <>
-    <MountainHero>{openingCopy}</MountainHero>
+    <MountainHero assetReview={assetReview}>{openingCopy}</MountainHero>
     <EditorialSection id="about">
       <EditorialSplit>
         <EditorialHeading label="Our Firm" title="Responsibility beyond advice." />
@@ -45,7 +46,6 @@ export default function FinalHome() {
         </EditorialProse>
       </EditorialSplit>
     </EditorialSection>
-    <CorporateStatistics />
     <EditorialSection id="services">
       <EditorialSplit>
         <EditorialHeading label="Our Capabilities" title="Expertise across disciplines." />

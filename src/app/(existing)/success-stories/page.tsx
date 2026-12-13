@@ -30,10 +30,16 @@ export default function StoriesPage() {
         <div className="mx-auto w-[min(1320px,calc(100%_-_24px))] sm:w-[min(1320px,calc(100%_-_40px))]">
           <h2 id="scenario-title" className="font-display text-xl font-black text-white sm:text-2xl">Illustrative scenarios</h2>
           <p className="mt-4 text-sm leading-7 text-mstry-muted">These representative scenarios show how strategy, operations, partnerships, investment readiness, sports management, and execution discipline can create clarity and momentum.</p>
-          {stories.map(([story, body]) => (
+          {stories.map(([story, body], index) => (
             <details key={story} className="mt-4 border-b border-white/10">
-              <summary className="cursor-pointer py-3 font-bold text-white">{story}</summary>
+              <summary className="cursor-pointer py-3 font-bold text-white">
+                <span className="mr-3 text-xs uppercase text-mstry-gold">Scenario 0{index + 1}</span>{story}
+              </summary>
               <p className="pb-4 text-sm leading-7 text-mstry-muted">{body}</p>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+                <span className="font-black text-mstry-gold">Structured outcome</span>
+                <span className="text-xs font-black uppercase text-mstry-muted">Private mandate</span>
+              </div>
             </details>
           ))}
         </div>

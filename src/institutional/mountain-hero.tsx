@@ -29,7 +29,7 @@ function GlobalAssetOverview() {
         <div className={styles.analytics}>
           <section id="management-divisions" aria-labelledby="management-divisions-title">
             <div className={styles.oversight}>
-              <h3 id="management-divisions-title">Service areas</h3>
+              <h3 id="management-divisions-title">Management divisions</h3>
               <p className={styles.portfolioValue}><CorporateCounter value={divisionSlugs.length} /></p>
             </div>
             <ol className={styles.divisionIndex}>
@@ -55,20 +55,18 @@ function GlobalAssetOverview() {
   </section>;
 }
 
-export function MountainHero({ children }: { children: ReactNode }) {
-  const assetReview = process.env.NODE_ENV === "development" && !process.env.VERCEL &&
-    process.env.MSTRY_HOMEPAGE_ASSET_REVIEW === "1";
+export function MountainHero({ children, assetReview }: { children: ReactNode; assetReview: boolean }) {
   return <section className={styles.scene} id="home" aria-labelledby="final-headline" data-mountain-hero>
     <AlpineCameraPass />
     <div className={styles.opening}>{children}</div>
     <div className={styles.foreground}>
-      {assetReview && <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading">
+      {assetReview && <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading" aria-describedby="mountain-asset-note">
         <div>
           <h2 className={styles.label} id="mountain-asset-heading">Global Asset Footprint</h2>
           <p>Assets Under Management</p>
         </div>
+        <p className={styles.investmentNote} id="mountain-asset-note">Local review only. Proposed figure and classification are not verified for publication.</p>
         <p className={styles.investmentAmount}><InvestmentCounter value={260} fractionDigits={0} /></p>
-        <p className={styles.investmentNote}>USD</p>
       </aside>}
       <GlobalAssetOverview />
     </div>
