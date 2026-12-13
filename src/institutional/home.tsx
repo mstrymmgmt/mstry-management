@@ -8,6 +8,7 @@ import { publicCatalogue } from "@/lib/insights/catalogue";
 import { divisionSlugs } from "@/institutional/capabilities";
 import { Closing, TextLink, identity } from "@/institutional/editorial";
 import { MountainHero } from "@/institutional/mountain-hero";
+import { CorporateStatistics } from "@/institutional/corporate-statistics";
 import { path } from "@/institutional/routes";
 import { serviceScope } from "@/institutional/services";
 import styles from "@/institutional/final.module.css";
@@ -44,6 +45,7 @@ export default function FinalHome() {
         </EditorialProse>
       </EditorialSplit>
     </EditorialSection>
+    <CorporateStatistics />
     <EditorialSection id="services">
       <EditorialSplit>
         <EditorialHeading label="Our Capabilities" title="Expertise across disciplines." />

@@ -56,6 +56,7 @@ export function Firm() {
             "Annual management mandates", "Project-based engagements", "Dedicated private office relationships",
             "Individually selected services", "Long-term corporate management arrangements", "Bespoke institutional mandates"
           ].map((item) => <li key={item}>{item}</li>)}</ul>
+          <TextLink href={path("success-stories")}>Management Outcomes</TextLink>
         </EditorialProse>
       </EditorialSplit>
     </EditorialSection>
@@ -190,6 +191,7 @@ export function Contact() {
         <EditorialProse>
           <p>For general enquiries, contact our team. Please do not send confidential documents, account details or sensitive personal information in an initial message.</p>
           <address className={styles.contactAddress}><TextLink href={`mailto:${siteConfig.email}`}>{siteConfig.email}</TextLink></address>
+          <address className={styles.contactAddress}>{siteConfig.businessAddress}</address>
           <p>New to MSTRY? Begin with a client application. Existing clients may continue to use their established arrangements or contact the private desk.</p>
           <address className={styles.contactAddress}><TextLink href="mailto:onboarding@themstry.com">onboarding@themstry.com</TextLink></address>
           <TextLink href={becomeClient.href}>{becomeClient.label}</TextLink>

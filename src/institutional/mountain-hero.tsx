@@ -56,18 +56,20 @@ function GlobalAssetOverview() {
 }
 
 export function MountainHero({ children }: { children: ReactNode }) {
+  const assetReview = process.env.NODE_ENV === "development" && !process.env.VERCEL &&
+    process.env.MSTRY_HOMEPAGE_ASSET_REVIEW === "1";
   return <section className={styles.scene} id="home" aria-labelledby="final-headline" data-mountain-hero>
     <AlpineCameraPass />
     <div className={styles.opening}>{children}</div>
     <div className={styles.foreground}>
-      <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading">
+      {assetReview && <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading">
         <div>
           <h2 className={styles.label} id="mountain-asset-heading">Global Asset Footprint</h2>
           <p>Assets Under Management</p>
         </div>
         <p className={styles.investmentAmount}><InvestmentCounter value={260} fractionDigits={0} /></p>
         <p className={styles.investmentNote}>USD</p>
-      </aside>
+      </aside>}
       <GlobalAssetOverview />
     </div>
   </section>;
