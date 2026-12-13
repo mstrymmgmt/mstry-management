@@ -6,6 +6,8 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { customerBookingTimezone, customerBookingTimezoneLabel } from "@/lib/booking/time";
 import { serviceOptions } from "@/lib/booking/types";
+import type { AvailabilitySlot } from "@/lib/booking/types";
+import { refreshSlots, submitBooking, type BookingConfirmation } from "@/lib/booking/submit";
 
 const benefits = [
   {
@@ -42,32 +44,11 @@ const benefits = [
 
 type Status = "idle" | "loading" | "success" | "error";
 type AvailabilityStatus = "idle" | "loading" | "ready" | "error";
-type AvailabilitySlot = {
-  date: string;
-  time: string;
-  startUtc: string;
-  endUtc: string;
-  available: boolean;
-};
-type BookingConfirmation = {
-  id: string;
-  status: string;
-  selectedDate: string;
-  selectedTime: string;
-  timezone: string;
-  durationMinutes: number;
-  emailStatus?: "Pending" | "Sent" | "Failed";
-  zoom: {
-    joinUrl: string;
-    meetingId: string;
-    passcode: string;
-  };
-};
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const availabilityUnavailableMessage =
   "Availability is currently being updated. Please contact Info@themstry.com or try again shortly.";
 
-export function ConsultationForm() {
+export function ConsultationForm({ privacyHref }: { privacyHref?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [availabilityStatus, setAvailabilityStatus] = useState<AvailabilityStatus>("idle");
   const [error, setError] = useState("");
@@ -158,7 +139,7 @@ export function ConsultationForm() {
       selectedDate,
       selectedTime,
       timezone,
-      submittedPageUrl: window.location.href,
+      submittedPageUrl: window.location.pathname,
       message: String(formData.get("message") || ""),
       website: String(formData.get("website") || ""),
       startedAt: String(formData.get("startedAt") || startedAt)
@@ -188,32 +169,16 @@ export function ConsultationForm() {
       return;
     }
 
-    try {
-      const response = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = (await response.json()) as { booking?: BookingConfirmation; error?: string };
-
-      if (!response.ok) {
-        throw new Error(data.error || "We could not send your request. Please try again.");
-      }
-
-      form.reset();
-      setConfirmation(data.booking || null);
-      setStatus("success");
-      const availabilityResponse = await fetch(`/api/availability?timezone=${encodeURIComponent(timezone)}&days=30`);
-      const availabilityData = (await availabilityResponse.json()) as { slots?: AvailabilitySlot[] };
-      if (availabilityResponse.ok) {
-        setSlots(availabilityData.slots || []);
-      } else {
-        setSlots((current) => current.map((slot) => (slot.date === selectedDate && slot.time === selectedTime ? { ...slot, available: false } : slot)));
-      }
-    } catch (requestError) {
+    const result = await submitBooking(payload);
+    if ("error" in result) {
       setStatus("error");
-      setError(requestError instanceof Error ? requestError.message : "We could not send your request. Please try again.");
+      setError(result.error);
+      return;
     }
+    form.reset();
+    setConfirmation(result.booking);
+    setStatus("success");
+    await refreshSlots(timezone, result.booking.startUtc, setSlots);
   }
 
   return (
@@ -234,6 +199,10 @@ export function ConsultationForm() {
       <ConsultationBenefits />
 
       <input type="hidden" name="startedAt" defaultValue={startedAt} />
+      <p className="relative text-sm leading-6 text-mstry-silver">
+        We use your details to arrange the call and send appointment information. Do not include confidential records.
+        {privacyHref && <> <a className="underline" href={privacyHref}>Privacy Policy</a></>}
+      </p>
       <label className="hidden" aria-hidden="true">
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
@@ -363,7 +332,7 @@ export function ConsultationForm() {
         <div className="relative rounded-mstry border border-mstry-gold/25 bg-mstry-gold/10 p-4 text-sm leading-6 text-mstry-muted" aria-live="polite">
           <p className="font-black text-white">Your consultation has been confirmed.</p>
           <p className="mt-2">
-            {confirmation?.emailStatus === "Failed"
+            {confirmation?.emailStatus !== "Sent"
               ? "Your booking is reserved. Email delivery may be delayed, so please save the booking details below."
               : "A confirmation email has been sent with your booking details."}
           </p>

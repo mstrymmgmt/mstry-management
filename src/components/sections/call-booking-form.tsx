@@ -5,36 +5,14 @@ import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Download, Loader2 } from "lucide-react";
 import { customerBookingTimezone, customerBookingTimezoneLabel } from "@/lib/booking/time";
 
-type AvailabilitySlot = {
-  date: string;
-  time: string;
-  startUtc: string;
-  endUtc: string;
-  available: boolean;
-};
-
-type BookingConfirmation = {
-  id: string;
-  status: string;
-  selectedDate: string;
-  selectedTime: string;
-  timezone: string;
-  startUtc: string;
-  endUtc: string;
-  durationMinutes: number;
-  meetingStatus: "Created" | "Pending" | "Failed";
-  emailStatus?: "Pending" | "Sent" | "Failed";
-  zoom: {
-    joinUrl: string;
-    meetingId: string;
-    passcode: string;
-  };
-};
+import type { AvailabilitySlot } from "@/lib/booking/types";
+import { refreshSlots, submitBooking, type BookingConfirmation } from "@/lib/booking/submit";
 
 type Status = "idle" | "loading" | "success" | "error";
 type AvailabilityStatus = "idle" | "loading" | "ready" | "error";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const calendarDate = new Intl.DateTimeFormat("en-US", { dateStyle: "full" });
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const availabilityUnavailableMessage =
   "Availability is currently being updated. Please contact Info@themstry.com or try again shortly.";
@@ -95,7 +73,7 @@ function calendarLinks(booking: BookingConfirmation) {
   };
 }
 
-export function CallBookingForm() {
+export function CallBookingForm({ privacyHref }: { privacyHref?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [availabilityStatus, setAvailabilityStatus] = useState<AvailabilityStatus>("idle");
   const [error, setError] = useState("");
@@ -185,7 +163,7 @@ export function CallBookingForm() {
     return new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeStyle: "short", timeZone: booking.timezone }).format(new Date(booking.startUtc));
   }
 
-  async function submitBooking(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("loading");
     setError("");
@@ -201,7 +179,7 @@ export function CallBookingForm() {
       selectedDate,
       selectedTime,
       timezone,
-      submittedPageUrl: window.location.href,
+      submittedPageUrl: window.location.pathname,
       website: String(formData.get("website") || ""),
       startedAt: String(formData.get("startedAt") || startedAt)
     };
@@ -224,28 +202,15 @@ export function CallBookingForm() {
       return;
     }
 
-    try {
-      const response = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = (await response.json()) as { booking?: BookingConfirmation; error?: string };
-      if (!response.ok || !data.booking) throw new Error(data.error || "We could not confirm your booking.");
-
-      setConfirmation(data.booking);
-      const availabilityResponse = await fetch(`/api/availability?timezone=${encodeURIComponent(timezone)}&days=30`);
-      const availabilityData = (await availabilityResponse.json()) as { slots?: AvailabilitySlot[] };
-      if (availabilityResponse.ok) {
-        setSlots(availabilityData.slots || []);
-      } else {
-        setSlots((current) => current.map((slot) => (slot.startUtc === data.booking?.startUtc ? { ...slot, available: false } : slot)));
-      }
-      setStatus("success");
-    } catch (requestError) {
+    const result = await submitBooking(payload);
+    if ("error" in result) {
       setStatus("error");
-      setError(requestError instanceof Error ? requestError.message : "We could not confirm your booking.");
+      setError(result.error);
+      return;
     }
+    setConfirmation(result.booking);
+    setStatus("success");
+    await refreshSlots(timezone, result.booking.startUtc, setSlots);
   }
 
   function downloadIcs() {
@@ -267,14 +232,14 @@ export function CallBookingForm() {
       <div className="relative mx-auto grid w-[min(1320px,calc(100%_-_24px))] gap-5 sm:w-[min(1320px,calc(100%_-_40px))] sm:gap-6 lg:grid-cols-[1.05fr_.95fr]">
         <motion.div
           className="min-w-0 rounded-mstry border border-mstry-gold/20 bg-[#111827]/82 p-4 shadow-luxury sm:p-7"
-          initial={{ opacity: 0, y: 18 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
           <div className="grid gap-4 sm:flex sm:flex-wrap sm:items-end sm:justify-between">
             <div className="min-w-0">
               <p className="text-[11px] font-black uppercase tracking-[0.16em] text-mstry-gold sm:text-xs sm:tracking-[0.2em]">Calendar</p>
-              <h2 className="mt-2 font-display text-[clamp(1.75rem,8vw,2.25rem)] font-black leading-tight text-white">{monthLabel}</h2>
+              <h2 aria-live="polite" className="mt-2 font-display text-[clamp(1.75rem,8vw,2.25rem)] font-black leading-tight text-white">{monthLabel}</h2>
               <p className="mt-2 text-sm leading-6 text-mstry-muted">Times shown in {customerBookingTimezoneLabel}.</p>
             </div>
             <div className="grid grid-cols-4 gap-2 sm:flex">
@@ -299,12 +264,13 @@ export function CallBookingForm() {
             ))}
           </div>
 
-          <motion.div className="mt-2 grid grid-cols-7 gap-1 sm:mt-3 sm:gap-2" key={`${month.getFullYear()}-${month.getMonth()}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28 }}>
+          <div className="mt-2 grid grid-cols-7 gap-1 sm:mt-3 sm:gap-2">
             {days.map((day) => {
               const key = dateKey(day);
               const daySlots = slotsByDate.get(key) || [];
               const hasAvailable = daySlots.some((slot) => slot.available);
               const isBooked = daySlots.length > 0 && !hasAvailable;
+              const availability = hasAvailable ? "Open" : isBooked ? "Fully booked" : "Closed";
               const isCurrentMonth = day.getMonth() === month.getMonth();
               const isSelected = selectedDate === key;
 
@@ -313,10 +279,12 @@ export function CallBookingForm() {
                   className={[
                     "min-h-[3.35rem] rounded-mstry border p-1 text-xs font-black leading-tight transition sm:min-h-16 sm:p-2 sm:text-sm",
                     isSelected ? "border-mstry-gold bg-mstry-gold text-black" : "",
-                    !isSelected && hasAvailable ? "border-white/10 bg-[#0A0A0A] text-white hover:border-mstry-gold hover:bg-mstry-gold/10" : "",
-                    !hasAvailable ? "cursor-not-allowed border-white/5 bg-white/[.03] text-mstry-muted opacity-55" : "",
-                    !isCurrentMonth ? "opacity-30" : ""
+                    !isSelected && hasAvailable ? "border-white/20 bg-[#0A0A0A] text-white hover:border-mstry-gold hover:bg-mstry-gold/10" : "",
+                    !hasAvailable ? "cursor-not-allowed border-white/5 bg-white/[.03] text-mstry-silver" : "",
+                    !isCurrentMonth ? "border-dashed" : ""
                   ].join(" ")}
+                  aria-label={`${calendarDate.format(day)}, ${availability}`}
+                  aria-pressed={isSelected}
                   disabled={!hasAvailable}
                   key={key}
                   onClick={() => selectDate(day)}
@@ -326,12 +294,12 @@ export function CallBookingForm() {
                 >
                   <span>{day.getDate()}</span>
                   <span className="mt-1 block text-[8px] font-bold uppercase tracking-[0.02em] sm:text-[10px] sm:tracking-[0.08em]">
-                    {hasAvailable ? "Open" : isBooked ? "Fully booked" : "Closed"}
+                    {availability}
                   </span>
                 </motion.button>
               );
             })}
-          </motion.div>
+          </div>
 
           {availabilityStatus === "loading" ? (
             <p className="mt-5 inline-flex items-center gap-2 text-sm text-mstry-muted"><Loader2 className="animate-spin" size={16} /> Loading live availability</p>
@@ -341,8 +309,8 @@ export function CallBookingForm() {
 
         <motion.form
           className="min-w-0 rounded-mstry border border-mstry-gold/20 bg-[#111827] p-4 shadow-luxury sm:p-7"
-          onSubmit={submitBooking}
-          initial={{ opacity: 0, y: 18 }}
+          onSubmit={handleSubmit}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.08 }}
           noValidate
@@ -384,6 +352,10 @@ export function CallBookingForm() {
             )}
           </div>
 
+          <p className="mt-6 text-sm leading-6 text-mstry-silver">
+            We use your details to arrange the call and send appointment information. Do not include confidential records.
+            {privacyHref && <> <a className="underline" href={privacyHref}>Privacy Policy</a></>}
+          </p>
           <div className="mt-6 grid gap-4">
             <label className="grid gap-2 text-sm font-black text-mstry-silver">
               Full name
@@ -412,11 +384,12 @@ export function CallBookingForm() {
             {status === "loading" ? "Confirming Call" : "Confirm Call"}
           </button>
 
-          {status === "error" ? <p className="mt-4 rounded-mstry border border-red-400/30 bg-red-950/30 p-4 text-sm text-red-100">{error}</p> : null}
+          {status === "error" ? <p role="alert" className="mt-4 rounded-mstry border border-red-400/30 bg-red-950/30 p-4 text-sm text-red-100">{error}</p> : null}
 
           {confirmation && links ? (
             <motion.div className="mt-5 rounded-mstry border border-mstry-gold/25 bg-mstry-gold/10 p-5 text-sm leading-6 text-mstry-muted" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <h3 className="font-display text-2xl font-black text-white">Your call is booked.</h3>
+              <h3 role="status" className="font-display text-2xl font-black text-white">Your call is booked.</h3>
+              {confirmation.emailStatus !== "Sent" && <p role="status">Email delivery is not confirmed. Please save the details below. You do not need to book again.</p>}
               <p className="mt-2">Your selected time: {formatConfirmationTime(confirmation)}</p>
               <p className="mt-1">You can now add this meeting to your calendar.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">

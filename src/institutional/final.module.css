@@ -9,6 +9,19 @@
 .plainList li { padding: 10px 0; }
 .imageSpace { margin-top: 34px; }
 .closingCopy { max-width: 56ch; margin-top: 18px; color: var(--quiet); }
+.institutionalStatement { max-width: 50rem; margin: 0 auto; }
+.institutionalStatement blockquote { margin: 0; font: 400 28px/1.28 var(--serif); text-wrap: pretty; }
+.institutionalStatement blockquote::before {
+  content: "";
+  display: block;
+  width: 44px;
+  border-top: 1px solid var(--limestone-ink);
+  margin-bottom: 22px;
+}
+.institutionalStatement figcaption { margin-top: 14px; }
+@media (min-width: 48rem) {
+  .institutionalStatement blockquote { font-size: 42px; }
+}
 .ledger { margin: 0; }
 .ledger > div { display: grid; gap: 4px 18px; grid-template-columns: minmax(0, .9fr) minmax(0, 1.6fr); padding-block: 12px; border-top: 1px solid var(--rule); }
 .ledger dt { font-weight: 600; }

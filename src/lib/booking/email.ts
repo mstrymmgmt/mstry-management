@@ -9,19 +9,10 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
-function resendErrorDetails(status: number, value: unknown) {
-  if (!value || typeof value !== "object") {
-    return `Email delivery failed with status ${status}.`;
+export class BookingEmailDeliveryError extends Error {
+  constructor(readonly status: number) {
+    super("Booking email provider rejected the request.");
   }
-
-  const error = value as { name?: unknown; message?: unknown };
-  const fields = [
-    `status ${status}`,
-    typeof error.name === "string" && error.name ? `name: ${error.name}` : "",
-    typeof error.message === "string" && error.message ? `message: ${error.message}` : ""
-  ].filter(Boolean);
-
-  return `Email delivery failed with ${fields.join(", ")}.`;
 }
 
 async function sendEmail({
@@ -65,8 +56,8 @@ async function sendEmail({
   });
 
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => null);
-    throw new Error(resendErrorDetails(response.status, errorBody));
+    await response.body?.cancel().catch(() => undefined);
+    throw new BookingEmailDeliveryError(response.status);
   }
 }
 
@@ -136,9 +127,10 @@ function calendarDescription(booking: BookingRecord) {
 }
 
 function googleCalendarLink(booking: BookingRecord) {
-  const title = encodeURIComponent(`MSTRY Call - ${booking.fullName}`);
+  // Calendar URLs may be recorded in browser history and link-scanner logs.
+  const title = encodeURIComponent("MSTRY Call");
   const dates = `${formatIcsDate(booking.startUtc)}/${formatIcsDate(booking.endUtc)}`;
-  const details = encodeURIComponent(calendarDescription(booking));
+  const details = encodeURIComponent("Refer to the internal booking notification for details.");
   const location = encodeURIComponent("Zoom / Online Meeting");
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
 }

@@ -13,7 +13,7 @@ export type Errors = Partial<Record<Field, string>>;
 export const stepFields: readonly (readonly Field[])[] = [
   ["applicantType", "areas"], ["fullName", "email", "telephone", "country", "organisation"], ["objectives", "privacy"]
 ];
-export const applicationPrivacyVersion = "email-v1";
+export const applicationPrivacyVersion = "email-v2";
 export const emptyApplication: Application = {
   applicantType: "", areas: [], fullName: "", email: "", telephone: "", country: "", organisation: "", objectives: "", privacy: false
 };

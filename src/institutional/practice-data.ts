@@ -11,8 +11,8 @@ export const practices: Record<DivisionSlug, { image: string; imageAlt: string; 
     "position": "center 55%"
   },
   "capital-and-assets": {
-    "image": "/institutional-media/architecture.webp",
-    "imageAlt": "Limestone facades and dark glass in a fictional financial district"
+    "image": "/institutional-media/capital-courtyard.jpg",
+    "imageAlt": "Limestone courtyard with bronze windows"
   },
   "risk-and-governance": {
     "image": "/institutional-media/interior.webp",

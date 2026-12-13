@@ -1,0 +1,59 @@
+.access, .support { min-width: 0; }
+.access { max-width: 27rem; }
+.access h2, .support h2 { font-size: var(--row-type); line-height: 1.2; }
+.access p { margin-top: 12px; color: var(--quiet); }
+.access fieldset {
+  display: grid;
+  gap: 7px;
+  margin: 22px 0 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.access label { font-size: 14px; font-weight: 600; }
+.access label:not(:first-child) { margin-top: 7px; }
+.access input:disabled { opacity: 1; background: var(--limestone); border-color: var(--rule); }
+.access button {
+  justify-self: start;
+  margin-top: 12px;
+  padding-inline: 18px;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  color: var(--limestone);
+  background: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.access button:disabled { color: var(--quiet); background: transparent; cursor: not-allowed; }
+.access form { margin-block-end: 16px; }
+.access input:not([type="hidden"]) { width: 100%; min-width: 0; min-height: 44px; }
+.access code { display: block; overflow-wrap: anywhere; user-select: all; margin-block: 12px; }
+.access a { display: inline-block; padding-block: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.choiceActions { display: flex; flex-wrap: wrap; gap: 12px; align-items: start; margin-block-start: 22px; }
+.choiceActions form { margin: 0; min-width: 0; max-width: 100%; }
+.access .primary, .access .secondary {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.access .primary { color: var(--limestone); background: var(--ink); text-decoration: none; }
+.access .secondary { color: var(--ink); background: transparent; border-color: var(--quiet); }
+.choiceActions .secondary { margin: 0; }
+.access .quietAction { background: transparent; color: var(--ink); border-color: transparent; padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.access .primary:focus-visible, .access .secondary:focus-visible, .access .quietAction:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 3px;
+}
+.support { border-top: 1px solid var(--rule); padding-block-start: 22px; }
+.support h2 + div { padding-top: 12px; }
+.recovery { border-block: 1px solid var(--rule); }
+.recovery summary { min-height: 44px; cursor: pointer; color: var(--ink); padding-block: 10px; }
+.recovery p { padding-bottom: 12px; }
+@media (min-width: 48rem) {
+  .support { border-top: 0; border-inline-start: 1px solid var(--rule); padding: 0 0 0 var(--gap); }
+}

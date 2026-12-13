@@ -1,3 +1,4 @@
+import { boundedPayload, rateLimited, rejectInvalidForm } from "@/lib/form-request";
 import { NextRequest, NextResponse } from "next/server";
 
 const destinationEmail = "onboarding@themstry.com";
@@ -31,7 +32,6 @@ type EmailFields = {
   message: string;
 };
 
-const submissions = new Map<string, number[]>();
 
 function clean(value: unknown) {
   return typeof value === "string" ? value.trim().slice(0, 2000) : "";
@@ -48,19 +48,6 @@ function escapeHtml(value: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function clientIp(request: NextRequest) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-}
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000;
-  const recent = (submissions.get(ip) || []).filter((time) => now - time < windowMs);
-  recent.push(now);
-  submissions.set(ip, recent);
-  return recent.length > 4;
 }
 
 function buildHtml(fields: EmailFields, timestamp: string) {
@@ -99,7 +86,10 @@ function buildHtml(fields: EmailFields, timestamp: string) {
 
 export async function POST(request: NextRequest) {
   try {
-    const payload = (await request.json()) as ConsultationPayload;
+    const rejected = rejectInvalidForm(request);
+    if (rejected) return rejected;
+    const payload = await boundedPayload(request, 32768) as ConsultationPayload | null;
+    if (!payload) return NextResponse.json({ error: "Please check your form and try again." }, { status: 400 });
     const fullName = clean(payload.fullName);
     const organization = clean(payload.organization);
     const email = clean(payload.email).toLowerCase();
@@ -108,13 +98,12 @@ export async function POST(request: NextRequest) {
     const message = clean(payload.message);
     const website = clean(payload.website);
     const startedAt = Number(payload.startedAt || 0);
-    const ip = clientIp(request);
 
     if (website) {
       return NextResponse.json({ ok: true });
     }
 
-    if (rateLimited(ip)) {
+    if (rateLimited(request)) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
@@ -138,13 +127,13 @@ export async function POST(request: NextRequest) {
     const fromEmail = process.env.CONSULTATION_FROM_EMAIL || "MSTRY MANAGEMENT <onboarding@themstry.com>";
 
     if (!apiKey) {
-      return NextResponse.json({ error: "Consultation email delivery is not configured." }, { status: 500 });
+      return NextResponse.json({ error: "Please email onboarding@themstry.com directly." }, { status: 500 });
     }
 
     const timestamp = new Date().toISOString();
     const fields = { fullName, organization, email, phone, serviceInterest, message };
     const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
+      method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(8000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`

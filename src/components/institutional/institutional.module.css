@@ -172,6 +172,33 @@
 .footerGrid p:not(.kicker) { margin-top: 12px; color: var(--quiet); font-size: 14px; }
 .footerGrid nav { display: grid; justify-items: start; }
 .footerGrid a:not(.wordmark) { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; font-size: 14px; }
+.footerGrid a svg { flex: none; }
+.footerGroup { margin-top: 22px; }
+.legalHeading, .legalSection, .legalIndex { min-width: 0; overflow-wrap: anywhere; }
+.legalHeading h1 { font-size: min(var(--section-type), 44px); line-height: 1.13; text-wrap: balance; }
+.legalHeading a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-size: 15px; text-decoration: underline; text-underline-offset: .22em; }
+.legalSection h2 { font-size: var(--row-type); line-height: 1.25; color: var(--ink); margin-bottom: 8px; }
+.legalSection + .legalSection { margin-top: 28px; }
+.legalIndex li { border-top: 1px solid var(--rule); }
+.legalIndex a { display: block; padding-block: 12px; }
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 24px;
+  padding-block: 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--quiet);
+  font-size: 14px;
+}
+.legalLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+.legalLinks + .footerNote { margin-top: 0; }
+@media (max-width: 47.99rem) {
+  .legalLinks { flex-direction: column; align-items: flex-start; }
+}
+.footerContacts { margin: 12px 0 0; }
+.footerContacts dt { font-size: 13px; color: var(--quiet); }
+.footerContacts dd { margin: 0; overflow-wrap: anywhere; }
 .footerNote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-top: 15px; margin-top: 28px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--quiet); }
 
 .frame :where(input:not([type="checkbox"], [type="radio"]), textarea, select) {
@@ -185,6 +212,14 @@
   font: inherit;
 }
 .frame :where(input, textarea)::placeholder { color: var(--quiet); }
+.frame :global(#existing-consultation) :is(input, textarea, select) {
+  background: var(--obsidian);
+  color: var(--ivory);
+  color-scheme: dark;
+  border-color: var(--champagne);
+}
+.frame :global(#existing-consultation) :is(input, textarea)::placeholder { color: var(--ivory); opacity: .85; }
+.frame :global(#existing-consultation) :focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 .frame :where(input, textarea, select):disabled { opacity: .65; cursor: not-allowed; }
 .frame :where(input, textarea, select)[aria-invalid="true"] { border-width: 2px; border-style: double; }
 

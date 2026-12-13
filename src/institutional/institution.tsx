@@ -2,6 +2,7 @@ import {
   ArchitecturalImage, EditorialHeading, EditorialProse, EditorialSection, EditorialSplit
 } from "@/components/institutional/editorial";
 import { Download } from "lucide-react";
+import { feesHtml, feesPdf as feeSchedule } from "./legal";
 import { processSteps, siteConfig, sportsCapabilities } from "@/config/site";
 import { PageMasthead } from "@/institutional/masthead";
 import { narratives, operationalMapping } from "@/institutional/practice-data";
@@ -11,8 +12,6 @@ import { Closing, Ledger, Narrative, TextLink, identity } from "@/institutional/
 import { becomeClient, path } from "@/institutional/routes";
 import { serviceScope } from "@/institutional/services";
 import styles from "@/institutional/final.module.css";
-
-const feeSchedule = "/documents/mstry-standard-schedule-of-fees-2027.pdf";
 
 export const resourceMeta = {
   "our-firm": { title: "Our Firm", description: "Independent international management and advisory, from the first decision through operational execution." },
@@ -69,6 +68,7 @@ export function Firm() {
           <p>The schedule distinguishes ongoing management relationships from one-time professional assignments, special mandates and supplementary professional services. Publishing standard fees does not imply client acceptance or change how we consider applications.</p>
           <div className={styles.actions}>
             <TextLink href={feeSchedule}>View Schedule of Fees</TextLink>
+            <TextLink href={feesHtml}>Read in browser</TextLink>
             <a className={styles.textLink} href={feeSchedule} download>Download PDF<Download size={15} aria-hidden="true" /></a>
           </div>
         </EditorialProse>
@@ -196,7 +196,7 @@ export function Contact() {
         </EditorialProse>
       </EditorialSplit>
     </EditorialSection>
-    <EditorialSection id="existing-consultation"><ConsultationForm /></EditorialSection>
+    <EditorialSection id="existing-consultation"><ConsultationForm privacyHref="/legal/privacy" /></EditorialSection>
   </>;
 }
 

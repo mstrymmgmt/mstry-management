@@ -10,13 +10,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "15.5.29",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
+    "clsx": "2.1.1",
     "framer-motion": "11.18.2",
     "lucide-react": "0.468.0",
-    "clsx": "2.1.1",
-    "recharts": "2.15.4"
+    "next": "15.5.29",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
   },
   "devDependencies": {
     "@types/node": "22.20.1",

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bookingDurationMinutes, bookingWindowDays, generateAvailabilitySlots } from "@/lib/booking/availability";
-import { emailConfigured, sendBookingEmails } from "@/lib/booking/email";
-import { clientIp, rateLimited } from "@/lib/booking/rate-limit";
+import { BookingEmailDeliveryError, emailConfigured, sendBookingEmails } from "@/lib/booking/email";
+import { boundedPayload, rateLimited, rejectInvalidForm } from "@/lib/form-request";
 import {
   getAvailabilityRules,
   getBookedSlotStarts,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/booking/storage";
 import { addMinutes, customerBookingTimezone } from "@/lib/booking/time";
 import type { BookingPayload, BookingRecord, ServiceInterest } from "@/lib/booking/types";
-import { clean, sanitizePayload, validateBooking } from "@/lib/booking/validation";
+import { sanitizePayload, validateBooking } from "@/lib/booking/validation";
 import { createZoomMeeting, deleteZoomMeeting, zoomConfigured } from "@/lib/booking/zoom";
 
 export const runtime = "nodejs";
@@ -21,16 +21,14 @@ export const runtime = "nodejs";
 const bookingUnavailableMessage =
   "Availability is currently being updated. Please contact Info@themstry.com or try again shortly.";
 
-function submittedPageUrl(request: NextRequest, payloadUrl: string) {
-  return payloadUrl || clean(request.headers.get("referer"), 500) || clean(request.headers.get("origin"), 500);
-}
-
 export async function POST(request: NextRequest) {
   let reservedStartUtc = "";
   let bookingStored = false;
   let createdZoomMeetingId = "";
 
   try {
+    const rejected = rejectInvalidForm(request);
+    if (rejected) return rejected;
     if (!storageConfigured()) {
       return NextResponse.json({ error: bookingUnavailableMessage }, { status: 500 });
     }
@@ -38,17 +36,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: bookingUnavailableMessage }, { status: 500 });
     }
 
+    const body = await boundedPayload(request, 32768);
+    if (!body) return NextResponse.json({ error: "Please check your form and try again." }, { status: 400 });
     const payload = {
-      ...sanitizePayload((await request.json()) as BookingPayload),
+      ...sanitizePayload(body as BookingPayload),
       timezone: customerBookingTimezone
     };
-    const ip = clientIp(request);
 
     if (payload.website) {
       return NextResponse.json({ ok: true });
     }
 
-    if (rateLimited(ip)) {
+    if (rateLimited(request)) {
       return NextResponse.json({ error: "Too many booking attempts. Please try again later." }, { status: 429 });
     }
 
@@ -88,7 +87,7 @@ export async function POST(request: NextRequest) {
           topic: "MSTRY Consultation Call",
           startUtc: matchingSlot.startUtc,
           timezone: payload.timezone,
-          agenda: payload.message || "Scheduled call with the MSTRY team."
+          agenda: "Scheduled call with the MSTRY team."
         })
       : {
           joinUrl: configuredOnlineMeeting,
@@ -109,7 +108,7 @@ export async function POST(request: NextRequest) {
       selectedDate: payload.selectedDate,
       selectedTime: payload.selectedTime,
       timezone: payload.timezone,
-      submittedPageUrl: submittedPageUrl(request, payload.submittedPageUrl),
+      submittedPageUrl: payload.submittedPageUrl,
       startUtc: matchingSlot.startUtc,
       endUtc: addMinutes(new Date(matchingSlot.startUtc), bookingDurationMinutes).toISOString(),
       durationMinutes: bookingDurationMinutes,
@@ -129,14 +128,13 @@ export async function POST(request: NextRequest) {
       booking.emailStatus = "Sent";
     } catch (emailError) {
       console.error("Booking email delivery failed", {
-        bookingId: booking.id,
-        error: emailError instanceof Error ? emailError.message : "Unknown email delivery error"
+        providerStatus: emailError instanceof BookingEmailDeliveryError ? emailError.status : null
       });
       // The appointment remains confirmed if notification delivery fails; emailStatus records the failure for admin review.
       booking.emailStatus = "Failed";
     }
     booking.updatedAt = new Date().toISOString();
-    await storeBooking(booking);
+    await storeBooking(booking).catch(() => console.error("Booking confirmation status update failed"));
 
     return NextResponse.json({
       ok: true,
@@ -150,15 +148,10 @@ export async function POST(request: NextRequest) {
         startUtc: booking.startUtc,
         endUtc: booking.endUtc,
         meetingStatus: booking.meetingStatus,
-        emailStatus: booking.emailStatus,
-        zoom: {
-          joinUrl: booking.zoom.joinUrl,
-          meetingId: booking.zoom.meetingId,
-          passcode: booking.zoom.passcode
-        }
+        emailStatus: booking.emailStatus
       }
-    });
-  } catch (error) {
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
     if (reservedStartUtc && !bookingStored) {
       await releaseSlot(reservedStartUtc).catch(() => undefined);
     }
@@ -166,7 +159,7 @@ export async function POST(request: NextRequest) {
       await deleteZoomMeeting(createdZoomMeetingId).catch(() => undefined);
     }
 
-    console.error("Booking request failed", error);
+    console.error("Booking request failed");
 
     return NextResponse.json({ error: "We could not complete your booking. Please try again." }, { status: 500 });
   }

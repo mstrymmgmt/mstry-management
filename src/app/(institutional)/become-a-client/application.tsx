@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { applicantTypes, applicationPrivacyVersion, emptyApplication, interests, stepFields, validateApplication,
   type Application, type Errors, type Field } from "@/lib/client-application/model";
 import { root } from "@/institutional/routes";
@@ -111,6 +112,7 @@ export function ApplicationForm() {
         <textarea {...attributes("objectives")} required rows={4} maxLength={750} value={application.objectives} onChange={(e) => set("objectives", e.target.value)} />
       </label>{error("objectives")}
       <details id="application-privacy"><summary>Application privacy notice</summary>
+        <p><Link href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy (opens in a new tab)</Link></p>
         <p>MSTRY Management uses your contact details and brief objective to consider your application and respond. Your submission is sent to our company inbox for manual review. Do not submit identity documents, banking information or confidential financial or legal material.</p>
       </details>
       <label className={styles.choice}><input {...attributes("privacy")} required type="checkbox" checked={application.privacy}

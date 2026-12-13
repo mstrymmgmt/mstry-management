@@ -1,0 +1,99 @@
+.reviewNote {
+  max-width: 49ch;
+  color: var(--quiet);
+}
+
+.reviewNote > span {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--gap);
+  border-bottom: 1px solid var(--rule);
+}
+
+.figure {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.figure dt, .footprint dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.amount {
+  margin-top: 8px;
+  font: 400 42px/1.06 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.detail, .footprint dd {
+  margin-top: 6px;
+  max-width: 42ch;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.footprint {
+  display: grid;
+  gap: 18px var(--gap);
+  margin-top: 24px;
+}
+
+.footprint dd { max-width: 58ch; }
+
+.counterSettled {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.counterVisual[data-counting="true"] { animation: settleCounter .5s ease-out both; }
+
+@keyframes settleCounter {
+  from { opacity: .66; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 36rem) {
+  .figures, .footprint { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figure { padding-inline-end: 20px; }
+  .figure:nth-child(2n) {
+    border-inline-start: 1px solid var(--rule);
+    padding-inline: 20px 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .figures, .footprint { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footprint > :last-child { grid-column: span 2; }
+  .figure, .figure:nth-child(2n) {
+    border-inline-start: 1px solid var(--rule);
+    padding: 34px 28px;
+  }
+  .figure:nth-child(3n + 1) {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .amount { font-size: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .counterSettled {
+    position: static;
+    clip-path: none;
+    white-space: normal;
+  }
+  .counterVisual { display: none; }
+}

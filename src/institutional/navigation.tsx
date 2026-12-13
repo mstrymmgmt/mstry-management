@@ -4,7 +4,7 @@ import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import institutional from "@/components/institutional/institutional.module.css";
 import type { NavGroup } from "@/institutional/nav-types";
-import { becomeClient, path } from "@/institutional/routes";
+import { becomeClient, clientLogin, path } from "@/institutional/routes";
 import styles from "@/institutional/architecture.module.css";
 import practice from "@/institutional/services.module.css";
 
@@ -133,9 +133,10 @@ export function FinalNavigation({ groups, homeHref }: { groups: readonly NavGrou
           </div>;
         })}
       </nav>
-      <nav aria-label="Enquiries" className={styles.secondaryNav}>
+      <nav aria-label="Enquiries and client access" className={styles.secondaryNav}>
         <a href={contact}>Contact</a>
         <a className={styles.consultation} href={becomeClient.href}>{becomeClient.label}<ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a className={styles.clientLogin} href={clientLogin.href}>{clientLogin.label}</a>
       </nav>
       <button type="button" ref={mobileTrigger} className={styles.iconButton} aria-label="Open navigation"
         aria-haspopup="dialog" aria-controls="final-mobile-menu" onClick={() => dialog.current?.showModal()}>
@@ -156,11 +157,12 @@ export function FinalNavigation({ groups, homeHref }: { groups: readonly NavGrou
           <GroupLinks group={item} onSelect={select} />
         </details>)}
       </nav>
-      <nav aria-label="Enquiries" className={practice.mobileEnquiries}>
+      <nav aria-label="Enquiries and client access" className={practice.mobileEnquiries}>
         <a href={contact} onClick={(event) => { if (unmodified(event)) select(contact); }}>Contact</a>
-        <a href={becomeClient.href} onClick={(event) => { if (unmodified(event)) select(becomeClient.href); }}>
+        <a className={practice.mobileApplication} href={becomeClient.href} onClick={(event) => { if (unmodified(event)) select(becomeClient.href); }}>
           {becomeClient.label}<ArrowUpRight size={16} aria-hidden="true" />
         </a>
+        <a href={clientLogin.href} onClick={(event) => { if (unmodified(event)) select(clientLogin.href); }}>{clientLogin.label}</a>
       </nav>
     </dialog>
   </header>;

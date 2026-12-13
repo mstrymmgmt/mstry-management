@@ -23,7 +23,7 @@
 }
 .mobileEnquiries {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: stretch;
   gap: 12px;
   padding-inline: var(--edge);
@@ -37,7 +37,7 @@
   gap: 8px;
   font-size: 14px;
 }
-.mobileEnquiries a:last-child { color: var(--champagne); justify-content: end; }
+.mobileEnquiries .mobileApplication { color: var(--champagne); justify-self: end; }
 .mobileEnquiries svg, .link svg { flex-shrink: 0; }
 
 .hero {
@@ -66,6 +66,10 @@
 }
 .heroIntro { color: var(--ivory); max-width: 46ch; }
 .eyebrow { color: var(--accent); font-size: 12px; font-weight: 650; text-transform: uppercase; }
+@media (max-width: 48rem) {
+  .hero::after { background: linear-gradient(0deg, rgb(17 17 17 / 97%), rgb(17 17 17 / 83%) 73%, rgb(17 17 17 / 6%)); }
+  .hero .eyebrow { color: var(--ivory); }
+}
 .imageCredit {
   padding: 10px var(--edge);
   background: rgb(17 17 17 / 92%);
@@ -144,6 +148,13 @@
   .heroIntro { font-size: 18px; }
   .statement { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 32px; }
   .narrativeDetails > div, .registerMeta > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 16px; }
+}
+
+/* On tablets, the longest headings reach beyond the centre of the photograph. */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .hero::after {
+    background: linear-gradient(90deg, rgb(17 17 17 / 95%), rgb(17 17 17 / 81%) 65%, rgb(17 17 17 / 26%));
+  }
 }
 
 @media (min-width: 80rem) {

@@ -8,3 +8,4 @@ export function path(value: string) {
   return fragment ? resource + "#" + fragment : resource;
 }
 export const becomeClient = { label: "Become a Client", href: path("become-a-client") };
+export const clientLogin = { label: "Client Login", href: path("client-login") };

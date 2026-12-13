@@ -1,46 +1,11 @@
+import { boundedPayload, rateLimited } from "@/lib/form-request";
 import { NextResponse } from "next/server";
 import { applicationPrivacyVersion, validateApplication, valuesOf } from "@/lib/client-application/model";
 import { applicationDeliveryConfig, applicationMailbox } from "@/lib/client-application/config";
 
 export const runtime = "nodejs";
-const maxBytes = 8192;
-const windowMs = 600_000;
-const windows = new Map<string, { until: number; count: number }>();
 const unavailable = "Applications are temporarily unavailable. Please try again later or contact MSTRY.";
 const response = (body: object, status: number) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-async function boundedPayload(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let size = 0, body = "";
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      size += chunk.value.byteLength;
-      if (size > maxBytes) return null;
-      body += decoder.decode(chunk.value, { stream: true });
-    }
-    return valuesOf(JSON.parse(body + decoder.decode()));
-  } catch {
-    return null;
-  } finally {
-    await reader.cancel().catch(() => {});
-  }
-}
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const previous = windows.get(ip);
-  if (previous && previous.until > now) return ++previous.count > 4;
-  if (windows.size >= 2048) {
-    for (const [key, entry] of windows) if (entry.until <= now) windows.delete(key);
-    if (windows.size >= 2048) return true;
-  }
-  windows.set(ip, { until: now + windowMs, count: 1 });
-  return false;
-}
 
 export async function POST(request: Request) {
   const delivery = applicationDeliveryConfig();
@@ -60,8 +25,7 @@ export async function POST(request: Request) {
   const { fields, errors } = validateApplication(payload.application);
   if (Object.keys(errors).length) return response({ error: "Please check the highlighted fields.", fields: errors }, 422);
   const { key, sender } = delivery;
-  const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim().slice(0, 64) || "unknown";
-  if (rateLimited(ip)) return response({ error: "Too many requests. Please try again later." }, 429);
+  if (rateLimited(request)) return response({ error: "Too many requests. Please try again later." }, 429);
   const reference = "MS-" + payload.key.toUpperCase();
   const text = [
     "New MSTRY client application", `Reference: ${reference}`, `Applicant type: ${fields.applicantType}`,

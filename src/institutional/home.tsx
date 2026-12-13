@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { notFound } from "next/navigation";
 import { ArrowDown } from "lucide-react";
 import {
   ArchitecturalImage, EditorialHeading, EditorialProse, EditorialSection, EditorialSplit
@@ -9,6 +7,7 @@ import shared from "@/components/institutional/institutional.module.css";
 import { publicCatalogue } from "@/lib/insights/catalogue";
 import { divisionSlugs } from "@/institutional/capabilities";
 import { Closing, TextLink, identity } from "@/institutional/editorial";
+import { MountainHero } from "@/institutional/mountain-hero";
 import { path } from "@/institutional/routes";
 import { serviceScope } from "@/institutional/services";
 import styles from "@/institutional/final.module.css";
@@ -24,20 +23,18 @@ const capabilitySummaries = [
 ];
 
 export default function FinalHome() {
-
   const lead = publicCatalogue()[0];
+  const openingCopy = <>
+    <p className={shared.kicker}>Independent. International. Private.</p>
+    <h1 id="final-headline" className={shared.heroTitle}>
+      <span>Managing complexity.</span>{" "}<span>Protecting interests.</span>{" "}<span>Creating opportunity.</span>
+    </h1>
+    <p className={shared.heroDescription}>An independent international management and advisory firm serving individuals, families, businesses and institutions across borders.</p>
+    <a className={shared.heroAction} href="#about">Discover Our Approach<ArrowDown size={16} aria-hidden="true" /></a>
+  </>;
+
   return <>
-    <section className={shared.hero} id="home" aria-labelledby="final-headline">
-      <Image className={shared.heroImage} src="/institutional-media/architecture.webp" alt="" fill sizes="100vw" priority unoptimized />
-      <div className={shared.heroContent}>
-        <p className={shared.kicker}>Independent. International. Private.</p>
-        <h1 id="final-headline" className={shared.heroTitle}>
-          <span>Managing complexity.</span>{" "}<span>Protecting interests.</span>{" "}<span>Creating opportunity.</span>
-        </h1>
-        <p className={shared.heroDescription}>An independent international management and advisory firm serving individuals, families, businesses and institutions across borders.</p>
-        <a className={shared.heroAction} href="#about">Discover Our Approach<ArrowDown size={16} aria-hidden="true" /></a>
-      </div>
-    </section>
+    <MountainHero>{openingCopy}</MountainHero>
     <EditorialSection id="about">
       <EditorialSplit>
         <EditorialHeading label="Our Firm" title="Responsibility beyond advice." />
@@ -86,5 +83,11 @@ export default function FinalHome() {
       </EditorialSplit>
     </EditorialSection>
     <Closing homepage />
+    <EditorialSection id="institutional-statement">
+      <figure className={styles.institutionalStatement}>
+        <blockquote><p>True management extends beyond advice. It is the responsibility of seeing that every matter entrusted to us is carried through with precision, discretion and purpose.</p></blockquote>
+        <figcaption>&mdash; MSTRY Management</figcaption>
+      </figure>
+    </EditorialSection>
   </>;
 }

@@ -17,10 +17,10 @@ export async function GET(request: NextRequest) {
     }
     const requestedDays = Number(request.nextUrl.searchParams.get("days") || bookingWindowDays);
     const days = Math.min(Number.isFinite(requestedDays) && requestedDays > 0 ? requestedDays : bookingWindowDays, bookingWindowDays);
-    const hasStorage = storageConfigured();
-    const rules = hasStorage ? await getAvailabilityRules() : {};
+    if (!storageConfigured()) return NextResponse.json({ error: availabilityUnavailableMessage }, { status: 503 });
+    const rules = await getAvailabilityRules();
     const slots = generateAvailabilitySlots(timezone, days, rules);
-    const bookedStarts = hasStorage ? await getBookedSlotStarts(slots.map((slot) => slot.startUtc)) : new Set<string>();
+    const bookedStarts = await getBookedSlotStarts(slots.map((slot) => slot.startUtc));
     const availableSlots = slots.map((slot) => ({
       ...slot,
       available: !bookedStarts.has(slot.startUtc)
@@ -31,8 +31,8 @@ export async function GET(request: NextRequest) {
       message: `Times shown in ${customerBookingTimezoneLabel}`,
       slots: availableSlots
     });
-  } catch (error) {
-    console.error("Availability request failed", error);
+  } catch {
+    console.error("Availability request failed");
     return NextResponse.json({ error: availabilityUnavailableMessage }, { status: 500 });
   }
 }

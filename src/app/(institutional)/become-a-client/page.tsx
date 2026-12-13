@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArchitecturalImage, EditorialSection } from "@/components/institutional/editorial";
 import shared from "@/components/institutional/institutional.module.css";
 import { applicationDeliveryConfig, applicationMailbox } from "@/lib/client-application/config";
+import Link from "next/link";
 import { ApplicationForm } from "./application";
 import styles from "./admission.module.css";
 
@@ -31,7 +32,7 @@ export default function BecomeAClient() {
         <aside className={styles.side} aria-labelledby="relationship-stages">
           <h2 id="relationship-stages">Establishing a relationship</h2>
           <ol><li>Client Application</li><li>Private Consultation, by invitation</li><li>Client Engagement, by mutual agreement</li></ol>
-          <p id="intake-privacy" tabIndex={-1}>We ask only for contact details and a brief objective. Please do not share identity documents, banking information or confidential financial or legal material in the initial application.</p>
+          <p id="intake-privacy" tabIndex={-1}>MSTRY uses your contact details, areas of interest and brief objective to review your enquiry and respond. Please do not share identity documents, banking information or confidential financial or legal material in the initial application. <Link href="/legal/privacy">Privacy Policy</Link></p>
           <ArchitecturalImage image="/institutional-media/office.webp" alt="Walnut and limestone interior with a long desk"
             caption="Illustrative architectural study." />
         </aside>

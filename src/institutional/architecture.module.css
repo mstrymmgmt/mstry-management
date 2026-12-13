@@ -97,6 +97,8 @@
   .desktopNav button, .secondaryNav a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 14px; }
   .desktopNav button[aria-expanded="true"] { color: var(--champagne); }
   .secondaryNav .consultation { padding-inline: 11px; border: 1px solid var(--architectural); }
+  .secondaryNav a { white-space: nowrap; }
+  .secondaryNav .clientLogin { color: var(--stone); }
   .dropdown:not([hidden]) {
     display: block;
     position: absolute;

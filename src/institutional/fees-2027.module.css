@@ -1,0 +1,12 @@
+.schedule { min-width: 0; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.55; }
+.schedule h2, .schedule h3 { margin-block: 2rem 1rem; font-size: 1.15rem; line-height: 1.45; }
+.schedule table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: 1.75rem; font-variant-numeric: tabular-nums; }
+.schedule caption { text-align: left; font-weight: 600; padding-bottom: .75rem; }
+.schedule th, .schedule td { text-align: left; vertical-align: top; padding: .65rem .2rem; border-bottom: 1px solid var(--rule); }
+.schedule tbody th { font-weight: 400; }
+.schedule th:nth-child(2), .schedule td:nth-child(2) { width: 30%; text-align: right; }
+.schedule th:last-child, .schedule td:last-child { width: 3.1rem; text-align: right; }
+.schedule a { display: inline-block; min-width: 2rem; min-height: 2rem; text-align: center; text-decoration: underline; }
+.schedule p[id] { scroll-margin-top: 7rem; }
+.schedule p:target { outline: 1px solid currentColor; outline-offset: .25rem; }
+@media print { .schedule tr { break-inside: avoid; } }

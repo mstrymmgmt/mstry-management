@@ -15,7 +15,7 @@ export default function BookConsultationPage() {
         title="Book a Call With MSTRY"
         body="Choose a date and time to speak with a MSTRY team member about your objectives, ideas, opportunities, or next steps."
       />
-      <CallBookingForm />
+      <CallBookingForm privacyHref="/legal/privacy" />
     </>
   );
 }

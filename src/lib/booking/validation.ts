@@ -21,6 +21,16 @@ export function isValidTimezone(value: string) {
   }
 }
 
+// Preserve the originating form, never arbitrary URL parameters or recovery fragments.
+function bookingPage(value: unknown) {
+  try {
+    const { pathname } = new URL(clean(value, 500), "https://www.themstry.com");
+    return ["/contact", "/book-a-call", "/book-consultation"].includes(pathname) ? pathname : "";
+  } catch {
+    return "";
+  }
+}
+
 export function sanitizePayload(payload: BookingPayload) {
   return {
     fullName: clean(payload.fullName, 160),
@@ -32,7 +42,7 @@ export function sanitizePayload(payload: BookingPayload) {
     selectedDate: clean(payload.selectedDate, 20),
     selectedTime: clean(payload.selectedTime, 10),
     timezone: clean(payload.timezone, 80) || "UTC",
-    submittedPageUrl: clean(payload.submittedPageUrl, 500),
+    submittedPageUrl: bookingPage(payload.submittedPageUrl),
     website: clean(payload.website, 100),
     startedAt: Number(payload.startedAt || 0)
   };

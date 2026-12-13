@@ -1,0 +1,237 @@
+.scene {
+  --dashboard-rule: #48433b;
+  --dashboard-text: #c9c1b4;
+  --dashboard-paper: #22201c;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  overflow: clip;
+  background: #25221e;
+  color: var(--ivory);
+}
+
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(100%, 920px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photo, .backdrop::after { position: absolute; inset: 0; }
+.photo { display: block; transform-origin: 42% 38%; }
+.photo img { object-fit: cover; object-position: 26% 43%; }
+.orbitPoster, .orbitFilm { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orbitPoster { display: block; }
+.orbitPoster img, .orbitFilm { object-fit: cover; object-position: 26% 37%; }
+.orbitFilm { opacity: 0; pointer-events: none; }
+.orbitFilm:is([data-frame="film"], [data-frame="paused"], [data-frame="ended"]) { opacity: 1; }
+.orbitControl {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 7px;
+  z-index: 1;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  align-items: start;
+  justify-items: end;
+  padding: 4px;
+  color: var(--ivory);
+}
+.orbitControl span {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgb(242 239 234 / 55%);
+  border-radius: 3px;
+  background: rgb(23 21 19 / 80%);
+}
+.orbitControl:hover span { background: var(--obsidian); }
+.orbitControl:focus-visible span { outline: 2px solid var(--ivory); outline-offset: 1px; }
+.backdrop::after {
+  content: "";
+  background: linear-gradient(180deg, rgb(24 22 19 / 58%) 0%, rgb(24 22 19 / 55%) 39%, rgb(25 23 20 / 51%) 58%, #25221e 100%);
+}
+
+.opening {
+  width: min(45rem, calc(100% - 2 * var(--edge)));
+  padding-block: 50px 0;
+  text-align: center;
+}
+
+.scene .opening h1 {
+  margin-block: 14px 14px;
+  font-size: 34px;
+  line-height: 1.05;
+  text-wrap: balance;
+  text-shadow: 0 2px 14px rgb(17 17 17 / 48%);
+}
+
+.opening h1 span { display: block; }
+.opening > p:first-child { color: #ebdcc4; }
+.opening > p:nth-of-type(2) { margin-inline: auto; max-width: 55ch; }
+.scene .opening a {
+  padding-inline: 14px;
+  margin-top: 16px;
+  border: 1px solid var(--ivory);
+  border-radius: 2px;
+  background: var(--ivory);
+  color: var(--obsidian);
+}
+.scene .opening a:hover { background: #ded5c7; text-decoration: none; }
+.scene .opening a:focus-visible { outline: 2px solid var(--obsidian); outline-offset: -5px; }
+
+.foreground {
+  width: min(880px, calc(100% - 2 * var(--edge)));
+  min-width: 0;
+  margin-block: 34px 38px;
+  perspective: 1350px;
+}
+
+.footprint {
+  display: grid;
+  gap: 4px 18px;
+  align-items: center;
+  margin-inline: auto;
+  padding-block: 10px 13px;
+  border-top: 1px solid rgb(242 239 234 / 53%);
+  color: var(--ivory);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 64%);
+}
+
+.scene .label {
+  color: #e2d1b5;
+  font: 650 11px/1.35 var(--sans);
+  text-transform: uppercase;
+}
+.footprint > div p { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+.investmentAmount {
+  font: 400 37px/1.04 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.investmentNote { max-width: 34ch; font-size: 12px; line-height: 1.45; }
+
+.browser {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #696052;
+  border-radius: 8px;
+  background: var(--dashboard-paper);
+  box-shadow: 0 22px 55px rgb(0 0 0 / 40%);
+  transform-origin: bottom center;
+}
+
+.browserBar {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #191814;
+  border-bottom: 1px solid var(--dashboard-rule);
+}
+.traffic { position: absolute; inset-inline-start: 10px; display: flex; gap: 4px; }
+.traffic i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #827665; }
+.traffic i:nth-child(2) { background: #60594e; }
+.traffic i:nth-child(3) { background: #4f4c45; }
+.location { display: flex; align-items: center; color: var(--dashboard-text); font-size: 10px; }
+.workspace { padding: 13px 15px 16px; }
+.workspaceHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.workspaceBrand { font: 400 21px/1.2 var(--serif); }
+.workspaceBrand span { margin-inline-start: 6px; color: var(--dashboard-text); font: 500 11px/1.2 var(--sans); }
+.workspaceNav { display: flex; flex-wrap: wrap; column-gap: 14px; margin-top: 6px; border-bottom: 1px solid var(--dashboard-rule); }
+.workspaceNav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; color: var(--dashboard-text); }
+.workspaceNav a:first-child { color: var(--ivory); }
+.portfolio { padding-block: 12px 14px; }
+.portfolio h2 { font-size: 27px; line-height: 1.12; }
+.analytics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; margin-top: 13px; }
+.analytics > section { min-width: 0; }
+.oversight { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; }
+.portfolioValue { font: 400 24px/1.15 var(--serif); font-variant-numeric: tabular-nums; }
+.workspace h3 { font: 600 13px/1.35 var(--sans); }
+.divisionIndex, .scopeList { list-style: none; margin-top: 7px; padding: 0; }
+.divisionIndex a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--dashboard-rule);
+  font-size: 13px;
+}
+.divisionIndex a span { color: #d7c1a0; font-size: 11px; font-variant-numeric: tabular-nums; }
+.divisionIndex a:hover, .scopeLink:hover, .workspaceNav a:hover { text-decoration: underline; }
+.workspace a:focus-visible { outline: 2px solid var(--ivory); outline-offset: -2px; }
+.scope { border-top: 1px solid var(--dashboard-rule); padding-top: 13px; }
+.scope p { margin-top: 7px; color: var(--dashboard-text); font-size: 13px; line-height: 1.5; }
+.scopeList li { padding-block: 6px; border-bottom: 1px solid var(--dashboard-rule); color: var(--dashboard-text); font-size: 12px; }
+.scopeLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--ivory); font-size: 13px; }
+
+@media (width < 24.375rem) {
+  .scene { --edge: 18px; }
+  .opening { padding-top: 34px; }
+  .scene .opening h1 { font-size: 26px; }
+  .opening > p:nth-of-type(2) { font-size: 15px; }
+  .foreground { margin-top: 24px; }
+}
+
+@media (min-width: 48rem) {
+  .backdrop { height: min(100%, 1040px); }
+  .photo img { object-position: 49% 38%; }
+  .orbitPoster img, .orbitFilm { object-position: 50% 25%; }
+  .orbitControl { inset-block-start: 9px; inset-inline-end: 18px; }
+  .opening { padding-top: 48px; }
+  .scene .opening h1 { font-size: 52px; }
+  .foreground { margin-block: 38px 45px; }
+  .footprint { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .investmentAmount { grid-column: 2; grid-row: 1; font-size: 44px; }
+  .investmentNote { justify-self: end; }
+  .workspace { padding: 14px 22px 15px; }
+  .workspaceNav { column-gap: 22px; }
+  .analytics { grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr); gap: 20px; }
+  .scope { border-top: 0; border-left: 1px solid var(--dashboard-rule); padding: 4px 0 0 20px; }
+}
+
+@media (min-width: 75rem) and (min-height: 790px) {
+  .opening { padding-top: 59px; }
+  .scene .opening h1 { font-size: 62px; }
+  .foreground { margin-top: 45px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .photo { animation: dolly 6.5s cubic-bezier(.16, .52, .41, 1) backwards; }
+  .opening h1 span { animation: lineReveal .6s var(--ease) backwards; }
+  .opening h1 span:nth-child(2) { animation-delay: .07s; }
+  .opening h1 span:nth-child(3) { animation-delay: .14s; }
+  .opening > p:nth-of-type(2), .opening > a { animation: lineReveal .54s var(--ease) .17s backwards; }
+  .browser { animation: browserReveal 1.08s var(--ease) .2s backwards; }
+  .workspace { animation: portfolioReveal .72s var(--ease) .32s backwards; }
+}
+
+@keyframes dolly {
+  from { transform: translate3d(1.25%, .6%, 0) scale(1.085); }
+  to { transform: none; }
+}
+@keyframes lineReveal {
+  from { clip-path: inset(0 0 28%); transform: translateY(8px); opacity: .65; }
+  to { clip-path: inset(0 -5px -7px); transform: none; opacity: 1; }
+}
+@keyframes browserReveal {
+  from { transform: translateY(19px) rotateX(3deg) scale(.985); }
+  to { transform: none; }
+}
+@keyframes portfolioReveal {
+  from { clip-path: inset(0 0 24%); opacity: .58; }
+  to { clip-path: inset(0); opacity: 1; }
+}

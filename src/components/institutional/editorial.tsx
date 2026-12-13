@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import { InstitutionalWordmark, type Destination } from "./navigation";
+import type { Destination } from "./navigation";
 import styles from "./institutional.module.css";
 
 export function InstitutionalFrame({ children }: { children: ReactNode }) {
@@ -112,29 +112,4 @@ export function InstitutionalClosing({ label, title, action }: { label: string; 
     <EditorialHeading label={label} title={title} />
     <a className={styles.primaryAction} href={action.href}>{action.label}<ArrowUpRight size={17} aria-hidden="true" /></a>
   </div>;
-}
-
-export function InstitutionalFooter({ contact, links, homeHref }: {
-  contact: string;
-  links: readonly Destination[];
-  homeHref: string;
-}) {
-  return <footer className={styles.footer}>
-    <div className={styles.measure}>
-      <div className={styles.footerGrid}>
-        <div>
-          <InstitutionalWordmark href={homeHref} />
-          <p>Independent. International. Private.</p>
-        </div>
-        <nav aria-label="Footer navigation">
-          {links.map(({ href, label }) => <a key={href} href={href}>{label}<ArrowRight size={14} aria-hidden="true" /></a>)}
-        </nav>
-        <div>
-          <p className={styles.kicker}>Contact</p>
-          <a href={`mailto:${contact}`}>{contact}</a>
-        </div>
-      </div>
-      <div className={styles.footerNote}><span>MSTRY Management</span><span>Institutional design preview</span></div>
-    </div>
-  </footer>;
 }
