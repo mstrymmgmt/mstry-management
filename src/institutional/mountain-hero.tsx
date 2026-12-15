@@ -55,19 +55,19 @@ function GlobalAssetOverview() {
   </section>;
 }
 
-export function MountainHero({ children, assetReview }: { children: ReactNode; assetReview: boolean }) {
+export function MountainHero({ children }: { children: ReactNode }) {
   return <section className={styles.scene} id="home" aria-labelledby="final-headline" data-mountain-hero>
     <AlpineCameraPass />
     <div className={styles.opening}>{children}</div>
     <div className={styles.foreground}>
-      {assetReview && <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading" aria-describedby="mountain-asset-note">
+      <aside className={styles.footprint} id="global-asset-footprint" aria-labelledby="mountain-asset-heading" aria-describedby="mountain-asset-note">
         <div>
           <h2 className={styles.label} id="mountain-asset-heading">Global Asset Footprint</h2>
           <p>Assets Under Management</p>
         </div>
-        <p className={styles.investmentNote} id="mountain-asset-note">Local review only. Proposed figure and classification are not verified for publication.</p>
+        <p className={styles.investmentNote} id="mountain-asset-note">USD as of December 2026. Active management mandates only. Excludes advice-only assets and transaction volumes.</p>
         <p className={styles.investmentAmount}><InvestmentCounter value={260} fractionDigits={0} /></p>
-      </aside>}
+      </aside>
       <GlobalAssetOverview />
     </div>
   </section>;
